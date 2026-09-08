@@ -29,12 +29,16 @@ const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY;
 
 app.use(
   cors({
-    origin: [
-      "https://damianmaknowles.com",
-      "https://www.damianmaknowles.com",
-      "http://localhost:5173",
-      "http://localhost:3000",
-    ],
+    // damianknowles.com is the only production origin that serves the
+    // frontend and calls this proxy (confirmed live: Index.tsx / LLCFilingIntake.tsx
+    // hardcode this proxy's URL, called from that origin). www.damianknowles.com
+    // and the lovable.app project domain both 302-redirect to the apex before
+    // any page loads, so no browser request ever originates from them — they're
+    // intentionally left off this list. localhost:8080 matches this frontend's
+    // actual Vite dev port (vite.config.ts) so local development keeps working;
+    // the previous list's :5173/:3000 entries matched no configuration in this
+    // project and are dropped as dead entries.
+    origin: ["https://damianknowles.com", "http://localhost:8080"],
   })
 );
 
