@@ -163,6 +163,17 @@ app.get("/api/sunbiz/check", limiter, async (req, res) => {
       }
     }
 
+    // Sunbiz answers a search with no matches by redirecting to its search form
+    // with noResults=True. Any other page without results is a failed lookup and
+    // must not be reported as zero matches, which callers read as "available".
+    const finalUrl = firecrawlResponse.data?.data?.metadata?.url || "";
+    if (entities.length === 0 && !/[?&]noResults=True\b/i.test(finalUrl)) {
+      console.error(`[Sunbiz] No results table for "${raw}" at ${finalUrl}`);
+      return res.status(503).json({
+        error: "Unable to retrieve Sunbiz data at this time.",
+      });
+    }
+
     console.log(
       `[Sunbiz] Parsed ${entities.length} entities for "${raw}"`
     );
