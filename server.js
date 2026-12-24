@@ -100,11 +100,13 @@ app.get("/api/sunbiz/check", limiter, async (req, res) => {
     console.log(`[Sunbiz] URL: ${sunbizUrl}`);
 
     const firecrawlResponse = await axios.post(
-      "https://api.firecrawl.dev/v1/scrape",
+      "https://api.firecrawl.dev/v2/scrape",
       {
         url: sunbizUrl,
         formats: ["markdown"],
         waitFor: 2000,
+        // v2 reuses pages up to 2 days old by default; name checks need current records.
+        maxAge: 0,
       },
       {
         headers: {
@@ -150,7 +152,7 @@ app.get("/api/sunbiz/check", limiter, async (req, res) => {
       if (
         corporate_name &&
         corporate_name !== "Corporate Name" &&
-        corporate_name !== "---" &&
+        !/^:?-+:?$/.test(corporate_name) &&
         corporate_name.length > 1
       ) {
         entities.push({
